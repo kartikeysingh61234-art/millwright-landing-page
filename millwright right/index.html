@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Millwright — the hand-crank grinder built to be adjusted, not guessed at</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B1B17;
+    --parchment:#EFE9DC;
+    --parchment-dim:#E4DCC9;
+    --brass:#A67C3D;
+    --brass-light:#C79A56;
+    --bottle:#28362B;
+    --bottle-light:#3A4C3D;
+    --rust:#8B3A2B;
+    --steel:#6B6A63;
+    --line: rgba(27,27,23,0.14);
+    --line-light: rgba(239,233,220,0.22);
+    --radius: 3px;
+    --serif: 'Fraunces', Georgia, serif;
+    --sans: 'Work Sans', -apple-system, sans-serif;
+    --mono: 'Space Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+  body{
+    margin:0;
+    background:var(--parchment);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  img,svg{display:block;max-width:100%;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 32px;}
+  h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;letter-spacing:-0.01em;}
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--brass);
+  }
+  .btn{
+    font-family:var(--sans);
+    font-weight:600;
+    font-size:14px;
+    letter-spacing:0.02em;
+    border:1px solid var(--ink);
+    background:transparent;
+    color:var(--ink);
+    padding:14px 26px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    transition:background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+  .btn:hover{background:var(--ink);color:var(--parchment);}
+  .btn:active{transform:scale(0.98);}
+  .btn-solid{
+    background:var(--bottle);
+    color:var(--parchment);
+    border:1px solid var(--bottle);
+  }
+  .btn-solid:hover{background:#1e2921;}
+  .btn:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible{
+    outline:2px solid var(--rust);
+    outline-offset:2px;
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(239,233,220,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid transparent;
+    transition:border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  header.scrolled{border-bottom-color:var(--line);box-shadow:0 1px 0 rgba(0,0,0,0.02);}
+  nav.wrap{
+    display:flex;align-items:center;justify-content:space-between;
+    padding-top:18px;padding-bottom:18px;
+  }
+  .wordmark{
+    font-family:var(--serif);font-size:21px;font-weight:600;
+    display:flex;align-items:baseline;gap:8px;
+  }
+  .wordmark span{font-family:var(--mono);font-size:10px;color:var(--steel);letter-spacing:0.1em;}
+  .nav-links{display:flex;gap:36px;list-style:none;margin:0;padding:0;font-size:14px;}
+  .nav-links a{text-decoration:none;position:relative;padding-bottom:4px;}
+  .nav-links a::after{
+    content:"";position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--brass);
+    transition:width 0.2s ease;
+  }
+  .nav-links a:hover::after{width:100%;}
+  .nav-right{display:flex;align-items:center;gap:20px;}
+  .hamburger{
+    display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:6px;
+  }
+  .hamburger span{width:22px;height:1.5px;background:var(--ink);transition:transform 0.25s ease, opacity 0.2s ease;}
+  .mobile-menu{
+    display:none;flex-direction:column;gap:0;
+    border-top:1px solid var(--line);
+    background:var(--parchment);
+  }
+  .mobile-menu.open{display:flex;}
+  .mobile-menu a{
+    padding:16px 32px;text-decoration:none;font-size:15px;border-bottom:1px solid var(--line);
+  }
+
+  @media (max-width:760px){
+    .nav-links, .nav-right .btn{display:none;}
+    .hamburger{display:flex;}
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:var(--bottle);
+    color:var(--parchment);
+    padding:88px 0 96px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero .wrap{
+    display:grid;
+    grid-template-columns:1fr 460px;
+    gap:60px;
+    align-items:center;
+  }
+  .hero h1{
+    font-size:clamp(38px,5vw,58px);
+    line-height:1.04;
+    color:var(--parchment);
+  }
+  .hero h1 em{font-style:italic;color:var(--brass-light);}
+  .hero p.lede{
+    font-size:17px;
+    color:rgba(239,233,220,0.78);
+    max-width:44ch;
+    margin:22px 0 32px;
+  }
+  .hero .cta-row{display:flex;gap:14px;flex-wrap:wrap;}
+  .hero .btn{border-color:var(--parchment);color:var(--parchment);}
+  .hero .btn:hover{background:var(--parchment);color:var(--bottle);}
+  .hero .btn-solid{background:var(--brass);border-color:var(--brass);color:var(--ink);}
+  .hero .btn-solid:hover{background:var(--brass-light);}
+
+  .dial-card{
+    background:rgba(239,233,220,0.06);
+    border:1px solid var(--line-light);
+    border-radius:8px;
+    padding:28px 24px 24px;
+  }
+  .dial-label-row{
+    display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;
+  }
+  .dial-title{font-family:var(--mono);font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(239,233,220,0.55);}
+  .dial-clicks{font-family:var(--mono);font-size:11px;color:var(--brass-light);}
+  #dial-svg{cursor:grab;touch-action:none;}
+  #dial-svg:active{cursor:grabbing;}
+  .dial-readout{
+    text-align:center;margin-top:6px;
+  }
+  .dial-readout .setting{
+    font-family:var(--serif);font-size:22px;color:var(--parchment);
+  }
+  .dial-readout .brew{
+    font-size:13px;color:rgba(239,233,220,0.62);margin-top:2px;
+  }
+  .dial-hint{
+    text-align:center;font-size:11px;color:rgba(239,233,220,0.4);margin-top:14px;font-family:var(--mono);
+  }
+
+  /* ---------- SECTION GENERIC ---------- */
+  section{padding:88px 0;}
+  .section-head{max-width:560px;margin-bottom:52px;}
+  .section-head h2{font-size:clamp(28px,3.4vw,38px);margin-top:10px;}
+  .section-head p{color:var(--steel);font-size:16px;margin-top:14px;}
+
+  /* ---------- HOW IT WORKS ---------- */
+  .steps{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:28px;
+  }
+  .step{
+    border-top:2px solid var(--ink);
+    padding-top:18px;
+  }
+  .step .num{font-family:var(--mono);font-size:13px;color:var(--brass);}
+  .step h3{font-size:19px;margin:10px 0 8px;}
+  .step p{font-size:14px;color:var(--steel);margin:0;}
+  @media (max-width:900px){.steps{grid-template-columns:1fr 1fr;}}
+  @media (max-width:560px){.steps{grid-template-columns:1fr;}}
+
+  /* ---------- SPECS ---------- */
+  .specs{background:var(--parchment-dim);}
+  .specs-grid{
+    display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:start;
+  }
+  .spec-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13.5px;}
+  .spec-table tr{border-bottom:1px solid var(--line);}
+  .spec-table td{padding:14px 0;}
+  .spec-table td:first-child{color:var(--steel);width:44%;}
+  .spec-table td:last-child{text-align:right;}
+  .specs-copy p{color:var(--steel);font-size:15.5px;}
+  .specs-copy .eyebrow{margin-bottom:10px;display:block;}
+
+  /* ---------- PRICING ---------- */
+  .pricing-toggle{
+    display:inline-flex;border:1px solid var(--ink);border-radius:999px;padding:3px;margin-bottom:36px;
+  }
+  .pricing-toggle button{
+    font-family:var(--sans);font-weight:600;font-size:13px;
+    border:none;background:transparent;padding:9px 20px;border-radius:999px;cursor:pointer;color:var(--ink);
+    transition:background 0.2s ease, color 0.2s ease;
+  }
+  .pricing-toggle button.active{background:var(--ink);color:var(--parchment);}
+  .price-card{
+    border:1px solid var(--ink);border-radius:8px;padding:40px;
+    display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center;
+  }
+  .price-amount{font-family:var(--serif);font-size:52px;line-height:1;}
+  .price-amount sup{font-size:20px;top:-1.2em;}
+  .price-was{font-family:var(--mono);font-size:13px;color:var(--steel);text-decoration:line-through;margin-right:8px;}
+  .price-features{list-style:none;margin:16px 0 0;padding:0;font-size:14.5px;color:var(--steel);}
+  .price-features li{padding:5px 0;}
+  .price-features li::before{content:"— ";color:var(--brass);}
+  @media (max-width:640px){.price-card{grid-template-columns:1fr;text-align:left;}}
+
+  /* ---------- TESTIMONIAL ---------- */
+  .testimonial{background:var(--bottle);color:var(--parchment);}
+  .testimonial blockquote{
+    font-family:var(--serif);font-size:clamp(24px,3vw,32px);font-weight:400;font-style:italic;
+    max-width:760px;margin:0 0 24px;line-height:1.4;
+  }
+  .testimonial cite{font-style:normal;font-family:var(--mono);font-size:13px;color:rgba(239,233,220,0.6);}
+
+  /* ---------- FAQ ---------- */
+  .faq-item{border-bottom:1px solid var(--line);}
+  .faq-q{
+    width:100%;text-align:left;background:none;border:none;cursor:pointer;
+    padding:22px 0;display:flex;justify-content:space-between;align-items:center;gap:20px;
+    font-family:var(--sans);font-size:16.5px;font-weight:500;color:var(--ink);
+  }
+  .faq-q .chev{
+    font-family:var(--mono);font-size:16px;color:var(--brass);transition:transform 0.25s ease;flex-shrink:0;
+  }
+  .faq-item.open .faq-q .chev{transform:rotate(45deg);}
+  .faq-a{
+    max-height:0;overflow:hidden;transition:max-height 0.3s ease;
+  }
+  .faq-a p{margin:0 0 22px;color:var(--steel);font-size:15px;max-width:60ch;}
+
+  /* ---------- ORDER FORM ---------- */
+  .order{background:var(--parchment-dim);}
+  .order-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;}
+  form.order-form{display:flex;flex-direction:column;gap:18px;}
+  .field label{
+    display:block;font-family:var(--mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--steel);margin-bottom:7px;
+  }
+  .field input, .field select{
+    width:100%;padding:12px 14px;border:1px solid var(--ink);border-radius:var(--radius);
+    background:var(--parchment);font-family:var(--sans);font-size:15px;color:var(--ink);
+  }
+  .field-error{font-size:12.5px;color:var(--rust);margin-top:6px;display:none;}
+  .field.invalid input, .field.invalid select{border-color:var(--rust);}
+  .field.invalid .field-error{display:block;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .order-note{font-size:13px;color:var(--steel);margin-top:4px;}
+  .success-banner{
+    display:none;
+    border:1px solid var(--bottle);
+    background:rgba(40,54,43,0.06);
+    border-radius:var(--radius);
+    padding:16px 18px;
+    font-size:14.5px;
+  }
+  .success-banner.show{display:block;}
+  .success-banner strong{display:block;margin-bottom:4px;}
+  @media (max-width:820px){.order-grid{grid-template-columns:1fr;gap:40px;}}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:var(--ink);color:rgba(239,233,220,0.72);padding:52px 0 32px;}
+  .footer-grid{display:flex;justify-content:space-between;flex-wrap:wrap;gap:32px;padding-bottom:32px;border-bottom:1px solid rgba(239,233,220,0.14);}
+  .footer-grid .wordmark{color:var(--parchment);}
+  .footer-cols{display:flex;gap:64px;flex-wrap:wrap;}
+  .footer-cols div h4{font-family:var(--mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:rgba(239,233,220,0.4);margin:0 0 14px;}
+  .footer-cols ul{list-style:none;margin:0;padding:0;font-size:14px;}
+  .footer-cols li{margin-bottom:10px;}
+  .footer-cols a{text-decoration:none;}
+  .footer-cols a:hover{color:var(--brass-light);}
+  .footer-bottom{display:flex;justify-content:space-between;padding-top:22px;font-size:12.5px;color:rgba(239,233,220,0.4);flex-wrap:wrap;gap:8px;}
+
+  /* ---------- reveal ---------- */
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity 0.6s ease, transform 0.6s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<header id="site-header">
+  <nav class="wrap">
+    <div class="wordmark">Millwright <span>NO. 4 GRINDER</span></div>
+    <ul class="nav-links">
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#specs">Specs</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div class="nav-right">
+      <a class="btn" href="#order">Order now</a>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#how">How it works</a>
+    <a href="#specs">Specs</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+    <a href="#order">Order now</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Hand-crank · machined brass · made in small batches</p>
+      <h1>A grinder with a <em>dial</em>, not a guess.</h1>
+      <p class="lede">Most hand grinders make you count turns and hope. Millwright's collar clicks into five marked settings, from Turkish to French press, so you set it once and grind the same cup every morning.</p>
+      <div class="cta-row">
+        <a class="btn btn-solid" href="#order">Reserve yours — $89</a>
+        <a class="btn" href="#how">See how it grinds</a>
+      </div>
+    </div>
+    <div class="dial-card">
+      <div class="dial-label-row">
+        <span class="dial-title">Grind collar</span>
+        <span class="dial-clicks" id="dial-clicks">14 clicks</span>
+      </div>
+      <svg id="dial-svg" viewBox="0 0 300 230" role="slider" tabindex="0"
+           aria-label="Grind size dial" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1"
+           aria-valuetext="Espresso, 14 clicks">
+        <path id="dial-track" d="" fill="none" stroke="rgba(239,233,220,0.18)" stroke-width="10" stroke-linecap="round"/>
+        <g id="dial-ticks"></g>
+        <line id="dial-needle" x1="150" y1="150" x2="150" y2="60" stroke="#C79A56" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="150" cy="150" r="10" fill="#C79A56"/>
+        <circle cx="150" cy="150" r="3.5" fill="#28362B"/>
+      </svg>
+      <div class="dial-readout">
+        <div class="setting" id="dial-setting">Espresso</div>
+        <div class="brew" id="dial-brew">Fine, even grounds for 25–30 second shots</div>
+      </div>
+      <div class="dial-hint">Drag the dial, or use ← → keys</div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">The mechanism</p>
+      <h2>Four moves, same grind, every time</h2>
+      <p>The whole point of a marked collar is that step two only has to happen once.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="num">01</div>
+        <h3>Fill the hopper</h3>
+        <p>30g of beans drops in through the brass funnel — enough for a two-cup pour-over.</p>
+      </div>
+      <div class="step reveal">
+        <div class="num">02</div>
+        <h3>Set the collar</h3>
+        <p>Twist to one of five stamped settings. Each click moves the burr by a fixed 0.1mm.</p>
+      </div>
+      <div class="step reveal">
+        <div class="num">03</div>
+        <h3>Turn the crank</h3>
+        <p>Conical steel burrs take about 45 seconds for a full dose, with almost no fines.</p>
+      </div>
+      <div class="step reveal">
+        <div class="num">04</div>
+        <h3>Brew straight from the jar</h3>
+        <p>The catch jar doubles as a pour spout, so grounds go straight into the filter.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="specs" class="specs">
+  <div class="wrap">
+    <div class="specs-grid">
+      <div class="reveal">
+        <table class="spec-table">
+          <tr><td>Burr material</td><td>Hardened steel, conical</td></tr>
+          <tr><td>Grind settings</td><td>5 marked, 32 total clicks</td></tr>
+          <tr><td>Hopper capacity</td><td>30 g</td></tr>
+          <tr><td>Body</td><td>Machined brass + walnut crank</td></tr>
+          <tr><td>Weight</td><td>540 g</td></tr>
+          <tr><td>Height, folded</td><td>16.5 cm</td></tr>
+          <tr><td>Warranty</td><td>10 years, burrs included</td></tr>
+        </table>
+      </div>
+      <div class="specs-copy reveal">
+        <span class="eyebrow">Why brass</span>
+        <p>Brass is heavy enough to hold the grinder still under one hand, and it won't crack the way cast resin bodies do after a few years of travel. Every housing is machined from solid bar stock, not cast, so the collar threads stay tight for the life of the tool.</p>
+        <p>The trade-off is weight — this isn't the grinder you pack for a five-day trail trip. It's the one that lives on your counter and travels for weekends.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Pricing</p>
+      <h2>One grinder, one honest price</h2>
+    </div>
+    <div class="pricing-toggle reveal" role="group" aria-label="Choose a bundle">
+      <button type="button" class="active" id="toggle-single">Grinder only</button>
+      <button type="button" id="toggle-bundle">+ Travel case</button>
+    </div>
+    <div class="price-card reveal">
+      <div>
+        <div id="price-title" style="font-family:var(--mono);font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--steel);margin-bottom:10px;">Millwright No. 4</div>
+        <div class="price-amount"><sup>$</sup><span id="price-value">89</span></div>
+        <ul class="price-features" id="price-features">
+          <li>Hand-crank grinder, brass and walnut</li>
+          <li>Steel conical burr, pre-seasoned</li>
+          <li>10-year burr warranty</li>
+          <li>Ships in 3–4 weeks</li>
+        </ul>
+      </div>
+      <a class="btn btn-solid" href="#order">Reserve yours</a>
+    </div>
+  </div>
+</section>
+
+<section class="testimonial">
+  <div class="wrap reveal">
+    <p class="eyebrow" style="color:var(--brass-light);">From the first batch</p>
+    <blockquote>I stopped weighing my grind time entirely. I turn the collar to the same click every morning and the cup tastes the same as it did the day before.</blockquote>
+    <cite>— Priya N., pour-over drinker since 2019</cite>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Questions</p>
+      <h2>Before you order</h2>
+    </div>
+    <div id="faq-list">
+      <div class="faq-item reveal">
+        <button class="faq-q" aria-expanded="false">Will it grind fine enough for espresso?<span class="chev">+</span></button>
+        <div class="faq-a"><p>The first click setting is built for espresso, but a hand-crank burr will always be slower and slightly less consistent than an electric espresso grinder. Most of our espresso customers use it for travel, not their daily home shot.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q" aria-expanded="false">Can I replace the burrs myself?<span class="chev">+</span></button>
+        <div class="faq-a"><p>Yes. The burr set unscrews from the top of the collar with the included hex key, and replacements ship free under the 10-year warranty.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q" aria-expanded="false">Does the crank handle fold flat?<span class="chev">+</span></button>
+        <div class="faq-a"><p>The walnut handle pivots flat against the body and locks with a small magnet, which is what gets the folded height down to 16.5 cm for the travel case.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q" aria-expanded="false">What's your return policy?<span class="chev">+</span></button>
+        <div class="faq-a"><p>30 days from delivery, unused or not, no questions about grind settings you've tried.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="order" class="order">
+  <div class="wrap">
+    <div class="order-grid">
+      <div class="reveal">
+        <p class="eyebrow">Reserve one</p>
+        <h2 style="font-size:clamp(26px,3vw,34px);margin-top:10px;">Join the current build batch</h2>
+        <p style="color:var(--steel);margin-top:16px;max-width:42ch;">Each batch is machined in groups of 200. Reserving now locks in this batch's price and an estimated ship date of 3–4 weeks.</p>
+        <div class="success-banner" id="success-banner">
+          <strong id="success-title">Reservation received</strong>
+          <span id="success-detail"></span>
+        </div>
+      </div>
+      <form class="order-form reveal" id="order-form" novalidate>
+        <div class="field" id="field-name">
+          <label for="name">Full name</label>
+          <input type="text" id="name" name="name" placeholder="Priya Nair" autocomplete="name">
+          <div class="field-error">Enter your name.</div>
+        </div>
+        <div class="field" id="field-email">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email">
+          <div class="field-error">Enter a valid email address.</div>
+        </div>
+        <div class="form-row">
+          <div class="field" id="field-grind">
+            <label for="grind">Starting grind setting</label>
+            <select id="grind" name="grind">
+              <option value="Turkish">Turkish</option>
+              <option value="Espresso" selected>Espresso</option>
+              <option value="Pour-over">Pour-over</option>
+              <option value="Drip">Drip</option>
+              <option value="French press">French press</option>
+            </select>
+          </div>
+          <div class="field" id="field-qty">
+            <label for="qty">Quantity</label>
+            <input type="number" id="qty" name="qty" min="1" max="10" value="1">
+            <div class="field-error">Choose between 1 and 10.</div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-solid" style="margin-top:6px;justify-content:center;">Reserve grinder</button>
+        <p class="order-note">Card isn't charged until your batch ships. You'll get a confirmation email with your position in the queue.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="wordmark">Millwright</div>
+        <p style="max-width:32ch;font-size:13.5px;margin-top:12px;color:rgba(239,233,220,0.5);">Small-batch hand-crank grinders, machined in Ohio.</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#how">How it works</a></li>
+            <li><a href="#specs">Specs</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Support</h4>
+          <ul>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="#order">Order status</a></li>
+            <li><a href="#order">Warranty</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Millwright Coffee Tools. All rights reserved.</span>
+      <span>This is a demo landing page built for a coding exercise.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var header = document.getElementById('site-header');
+  window.addEventListener('scroll', function(){
+    header.classList.toggle('scrolled', window.scrollY > 8);
+  });
+
+  var hamburger = document.getElementById('hamburger');
+  var mobileMenu = document.getElementById('mobile-menu');
+  hamburger.addEventListener('click', function(){
+    var open = mobileMenu.classList.toggle('open');
+    hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  mobileMenu.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){
+      mobileMenu.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  var revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting){
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, {threshold: 0.15});
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  var faqItems = document.querySelectorAll('.faq-item');
+  faqItems.forEach(function(item){
+    var q = item.querySelector('.faq-q');
+    var a = item.querySelector('.faq-a');
+    q.addEventListener('click', function(){
+      var isOpen = item.classList.contains('open');
+      faqItems.forEach(function(other){
+        other.classList.remove('open');
+        other.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+        other.querySelector('.faq-a').style.maxHeight = null;
+      });
+      if (!isOpen){
+        item.classList.add('open');
+        q.setAttribute('aria-expanded', 'true');
+        a.style.maxHeight = a.scrollHeight + 'px';
+      }
+    });
+  });
+
+  var single = { title: 'Millwright No. 4', price: 89,
+    features: ['Hand-crank grinder, brass and walnut','Steel conical burr, pre-seasoned','10-year burr warranty','Ships in 3–4 weeks'] };
+  var bundle = { title: 'Millwright No. 4 + travel case', price: 118,
+    features: ['Hand-crank grinder, brass and walnut','Steel conical burr, pre-seasoned','Waxed-canvas travel case','10-year burr warranty','Ships in 3–4 weeks'] };
+  var toggleSingle = document.getElementById('toggle-single');
+  var toggleBundle = document.getElementById('toggle-bundle');
+  var priceTitle = document.getElementById('price-title');
+  var priceValue = document.getElementById('price-value');
+  var priceFeatures = document.getElementById('price-features');
+  function renderPrice(data){
+    priceTitle.textContent = data.title;
+    priceValue.textContent = data.price;
+    priceFeatures.innerHTML = '';
+    data.features.forEach(function(f){
+      var li = document.createElement('li');
+      li.textContent = f;
+      priceFeatures.appendChild(li);
+    });
+  }
+  toggleSingle.addEventListener('click', function(){
+    toggleSingle.classList.add('active');
+    toggleBundle.classList.remove('active');
+    renderPrice(single);
+  });
+  toggleBundle.addEventListener('click', function(){
+    toggleBundle.classList.add('active');
+    toggleSingle.classList.remove('active');
+    renderPrice(bundle);
+  });
+
+  var form = document.getElementById('order-form');
+  var successBanner = document.getElementById('success-banner');
+  var successDetail = document.getElementById('success-detail');
+  function setError(fieldId, invalid){
+    document.getElementById(fieldId).classList.toggle('invalid', invalid);
+  }
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = document.getElementById('name').value.trim();
+    var email = document.getElementById('email').value.trim();
+    var qty = parseInt(document.getElementById('qty').value, 10);
+    var grind = document.getElementById('grind').value;
+    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    var qtyOk = qty >= 1 && qty <= 10;
+    var nameOk = name.length > 0;
+
+    setError('field-name', !nameOk);
+    setError('field-email', !emailOk);
+    setError('field-qty', !qtyOk);
+
+    if (!nameOk || !emailOk || !qtyOk){
+      successBanner.classList.remove('show');
+      return;
+    }
+
+    successDetail.textContent = qty + ' × Millwright, set to ' + grind + ', confirmation heading to ' + email + '.';
+    successBanner.classList.add('show');
+    form.reset();
+    document.getElementById('qty').value = 1;
+  });
+
+  var svg = document.getElementById('dial-svg');
+  var track = document.getElementById('dial-track');
+  var ticksGroup = document.getElementById('dial-ticks');
+  var needle = document.getElementById('dial-needle');
+  var settingEl = document.getElementById('dial-setting');
+  var brewEl = document.getElementById('dial-brew');
+  var clicksEl = document.getElementById('dial-clicks');
+
+  var cx = 150, cy = 150, r = 92;
+  var startAngle = -140, endAngle = 140;
+  var stops = [
+    { angle:-140, name:'Turkish', clicks:8, brew:'Powder-fine, for stovetop Turkish coffee' },
+    { angle:-70,  name:'Espresso', clicks:14, brew:'Fine, even grounds for 25–30 second shots' },
+    { angle:0,    name:'Pour-over', clicks:20, brew:'Medium-fine, standard for V60 and Chemex' },
+    { angle:70,   name:'Drip', clicks:26, brew:'Medium, matches most auto-drip machines' },
+    { angle:140,  name:'French press', clicks:32, brew:'Coarse, avoids sediment in the cup' }
+  ];
+  var currentIndex = 1;
+
+  function polar(angleDeg, radius){
+    var rad = (angleDeg - 90) * Math.PI / 180;
+    return { x: cx + radius * Math.cos(rad), y: cy + radius * Math.sin(rad) };
+  }
+  function describeArc(a0, a1, radius){
+    var p0 = polar(a0, radius), p1 = polar(a1, radius);
+    var largeArc = (a1 - a0) > 180 ? 1 : 0;
+    return 'M ' + p0.x + ' ' + p0.y + ' A ' + radius + ' ' + radius + ' 0 ' + largeArc + ' 1 ' + p1.x + ' ' + p1.y;
+  }
+  track.setAttribute('d', describeArc(startAngle, endAngle, r));
+
+  stops.forEach(function(s){
+    var outer = polar(s.angle, r + 12);
+    var inner = polar(s.angle, r - 12);
+    var line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1', inner.x); line.setAttribute('y1', inner.y);
+    line.setAttribute('x2', outer.x); line.setAttribute('y2', outer.y);
+    line.setAttribute('stroke', 'rgba(239,233,220,0.35)');
+    line.setAttribute('stroke-width', '2');
+    ticksGroup.appendChild(line);
+  });
+
+  function renderDial(index){
+    currentIndex = index;
+    var s = stops[index];
+    var tip = polar(s.angle, 68);
+    needle.setAttribute('x2', tip.x);
+    needle.setAttribute('y2', tip.y);
+    settingEl.textContent = s.name;
+    brewEl.textContent = s.brew;
+    clicksEl.textContent = s.clicks + ' clicks';
+    svg.setAttribute('aria-valuenow', index);
+    svg.setAttribute('aria-valuetext', s.name + ', ' + s.clicks + ' clicks');
+  }
+  renderDial(currentIndex);
+
+  function angleFromPointer(clientX, clientY){
+    var rect = svg.getBoundingClientRect();
+    var px = (clientX - rect.left) / rect.width * 300;
+    var py = (clientY - rect.top) / rect.height * 230;
+    var dx = px - cx, dy = py - cy;
+    var deg = Math.atan2(dx, -dy) * 180 / Math.PI;
+    if (deg < startAngle) deg = startAngle;
+    if (deg > endAngle) deg = endAngle;
+    return deg;
+  }
+  function nearestStopIndex(angle){
+    var best = 0, bestDiff = Infinity;
+    stops.forEach(function(s, i){
+      var diff = Math.abs(s.angle - angle);
+      if (diff < bestDiff){ bestDiff = diff; best = i; }
+    });
+    return best;
+  }
+
+  var dragging = false;
+  function handleMove(clientX, clientY){
+    var angle = angleFromPointer(clientX, clientY);
+    var idx = nearestStopIndex(angle);
+    if (idx !== currentIndex) renderDial(idx);
+  }
+  svg.addEventListener('pointerdown', function(e){
+    dragging = true;
+    svg.setPointerCapture(e.pointerId);
+    handleMove(e.clientX, e.clientY);
+  });
+  svg.addEventListener('pointermove', function(e){
+    if (dragging) handleMove(e.clientX, e.clientY);
+  });
+  svg.addEventListener('pointerup', function(){ dragging = false; });
+  svg.addEventListener('pointercancel', function(){ dragging = false; });
+
+  svg.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp'){
+      e.preventDefault();
+      renderDial(Math.min(currentIndex + 1, stops.length - 1));
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown'){
+      e.preventDefault();
+      renderDial(Math.max(currentIndex - 1, 0));
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
